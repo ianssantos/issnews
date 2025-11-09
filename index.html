@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISS News - Notícias de Campina Grande</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --secondary-color: #34a853;
+            --accent-color: #ea4335;
+            --dark-color: #202124;
+            --light-color: #f8f9fa;
+            --gray-color: #5f6368;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f5f7fa;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #0d47a1);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .location {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        .location i {
+            font-size: 1rem;
+        }
+
+        .refresh-btn {
+            background: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .refresh-btn:hover {
+            background: #e8f0fe;
+            transform: translateY(-2px);
+        }
+
+        .api-status {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .api-badge {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .api-badge.active {
+            background: var(--secondary-color);
+        }
+
+        .api-badge.inactive {
+            background: var(--accent-color);
+        }
+
+        main {
+            padding: 2rem 0;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+        }
+
+        .agora-section .section-title {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .hoje-section .section-title {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .semana-section .section-title {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .news-image {
+            height: 180px;
+            overflow: hidden;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .news-card:hover .news-image img {
+            transform: scale(1.05);
+        }
+
+        .news-content {
+            padding: 1.5rem;
+        }
+
+        .news-category {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .news-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .news-excerpt {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--gray-color);
+        }
+
+        .news-source {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .news-source img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .news-api-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: var(--gray-color);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 2rem;
+            background: #ffebee;
+            color: #c62828;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 1rem;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+        }
+
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            margin: 1rem 0;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            color: #9aa0a6;
+        }
+
+        .no-news {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-color);
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .api-status {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-satellite"></i>
+                    <h1>ISS News</h1>
+                </div>
+                <div class="location">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Campina Grande, Paraíba</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    Atualizar Notícias
+                </button>
+            </div>
+            <div class="api-status" id="apiStatus">
+                <!-- Status das APIs será inserido aqui -->
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="agora-section">
+            <h2 class="section-title">
+                <i class="fas fa-bolt"></i>
+                AGORA
+                <small>(Últimas 6 horas)</small>
+            </h2>
+            <div class="news-grid" id="agoraNews">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Carregando notícias mais recentes...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="hoje-section">
+            <h2 class="section-title">
+                <i class="fas fa-sun"></i>
+                HOJE
+            </h2>
+            <div class="news-grid" id="hojeNews">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Carregando notícias de hoje...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="semana-section">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-week"></i>
+                ESTA SEMANA
+            </h2>
+            <div class="news-grid" id="semanaNews">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Carregando notícias da semana...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-satellite"></i>
+                    <span>ISS News</span>
+                </div>
+                <p>As últimas notícias de Campina Grande e região</p>
+                <div class="footer-links">
+                    <a href="#">Sobre</a>
+                    <a href="#">Contato</a>
+                    <a href="#">Política de Privacidade</a>
+                    <a href="#">Termos de Uso</a>
+                </div>
+                <p class="copyright">&copy; 2023 ISS News. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Configurações das APIs
+        const APIS = {
+            GNEWS: {
+                key: 'ff65409e13d7ebbfdbc2454d5e8723b8',
+                url: 'https://gnews.io/api/v4/search',
+                enabled: true,
+                name: 'GNews',
+                status: 'checking'
+            },
+            NEWSDATA: {
+                key: 'pub_c16fdd60cb3f4bdb843bc88ef2432525',
+                url: 'https://newsdata.io/api/1/latest',
+                enabled: true,
+                name: 'NewsData',
+                status: 'checking'
+            }
+        };
+
+        const SEARCH_QUERY = 'Campina Grande';
+
+        // Função para atualizar status das APIs
+        function updateAPIStatus() {
+            const statusContainer = document.getElementById('apiStatus');
+            statusContainer.innerHTML = '';
+            
+            Object.values(APIS).forEach(api => {
+                if (api.enabled) {
+                    const badge = document.createElement('div');
+                    badge.className = `api-badge ${api.status === 'active' ? 'active' : api.status === 'error' ? 'inactive' : ''}`;
+                    badge.innerHTML = `
+                        <i class="fas ${api.status === 'active' ? 'fa-check' : api.status === 'error' ? 'fa-times' : 'fa-sync-alt fa-spin'}"></i>
+                        ${api.name}: ${api.status === 'active' ? 'Online' : api.status === 'error' ? 'Offline' : 'Verificando...'}
+                    `;
+                    statusContainer.appendChild(badge);
+                }
+            });
+        }
+
+        // Função para buscar notícias da GNews
+        async function fetchGNews() {
+            if (!APIS.GNEWS.enabled) return [];
+            
+            try {
+                const url = `${APIS.GNEWS.url}?q=${encodeURIComponent(SEARCH_QUERY)}&lang=pt&country=br&max=15&apikey=${APIS.GNEWS.key}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) throw new Error('API error');
+                
+                const data = await response.json();
+                APIS.GNEWS.status = 'active';
+                
+                return data.articles ? data.articles.map(article => ({
+                    title: article.title,
+                    description: article.description,
+                    url: article.url,
+                    image: article.image,
+                    publishedAt: article.publishedAt,
+                    source: article.source,
+                    apiSource: 'GNews',
+                    category: article.source?.name || 'Notícia'
+                })) : [];
+            } catch (error) {
+                console.error('Erro na API GNews:', error);
+                APIS.GNEWS.status = 'error';
+                return [];
+            }
+        }
+
+        // Função para buscar notícias da NewsData
+        async function fetchNewsData() {
+            if (!APIS.NEWSDATA.enabled) return [];
+            
+            try {
+                const url = `${APIS.NEWSDATA.url}?apikey=${APIS.NEWSDATA.key}&q=${encodeURIComponent('"' + SEARCH_QUERY + '"')}&language=pt`;
+                const response = await fetch(url);
+                
+                if (!response.ok) throw new Error('API error');
+                
+                const data = await response.json();
+                APIS.NEWSDATA.status = 'active';
+                
+                return data.results ? data.results.map(article => ({
+                    title: article.title,
+                    description: article.description,
+                    url: article.link,
+                    image: article.image_url,
+                    publishedAt: article.pubDate,
+                    source: { name: article.source_id },
+                    apiSource: 'NewsData',
+                    category: article.category ? article.category[0] : 'Notícia'
+                })) : [];
+            } catch (error) {
+                console.error('Erro na API NewsData:', error);
+                APIS.NEWSDATA.status = 'error';
+                return [];
+            }
+        }
+
+        // Função para buscar notícias de todas as APIs
+        async function fetchNewsFromAllAPIs() {
+            updateAPIStatus();
+            
+            const [gnewsResults, newsdataResults] = await Promise.all([
+                fetchGNews(),
+                fetchNewsData()
+            ]);
+            
+            // Combinar e remover duplicatas
+            const allNews = [...gnewsResults, ...newsdataResults];
+            const uniqueNews = allNews.filter((news, index, self) =>
+                index === self.findIndex(n => n.title === news.title)
+            );
+            
+            return uniqueNews;
+        }
+
+        // Função para classificar notícias por tempo
+        function classifyNewsByTime(newsArray) {
+            const now = new Date();
+            const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const semanaPassada = new Date(now);
+            semanaPassada.setDate(now.getDate() - 7);
+            
+            const agoraNews = [];
+            const hojeNews = [];
+            const semanaNews = [];
+            
+            newsArray.forEach(news => {
+                const newsDate = new Date(news.publishedAt);
+                
+                // Notícias das últimas 6 horas vão para AGORA
+                if ((now - newsDate) <= 6 * 60 * 60 * 1000) {
+                    agoraNews.push(news);
+                }
+                // Notícias de hoje vão para HOJE
+                else if (newsDate >= hoje) {
+                    hojeNews.push(news);
+                }
+                // Notícias da última semana vão para ESTA SEMANA
+                else if (newsDate >= semanaPassada) {
+                    semanaNews.push(news);
+                }
+            });
+            
+            // Ordenar por data (mais recente primeiro)
+            const sortByDate = (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt);
+            agoraNews.sort(sortByDate);
+            hojeNews.sort(sortByDate);
+            semanaNews.sort(sortByDate);
+            
+            // Limitar AGORA a 5 notícias
+            if (agoraNews.length > 5) {
+                // Mover as mais antigas para HOJE
+                const excessNews = agoraNews.splice(5);
+                hojeNews.unshift(...excessNews);
+            }
+            
+            return {
+                agora: agoraNews,
+                hoje: hojeNews,
+                semana: semanaNews
+            };
+        }
+
+        // Função para formatar a data relativa
+        function formatRelativeTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / (1000 * 60));
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            
+            if (diffMins < 1) return 'Agora mesmo';
+            if (diffMins < 60) return `${diffMins} min atrás`;
+            if (diffHours < 24) return `${diffHours} hora${diffHours > 1 ? 's' : ''} atrás`;
+            if (diffDays < 7) return `${diffDays} dia${diffDays > 1 ? 's' : ''} atrás`;
+            
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        // Função para criar o card de notícia
+        function createNewsCard(news) {
+            const imageUrl = news.image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80';
+            const sourceName = news.source?.name || 'Fonte desconhecida';
+            const relativeTime = formatRelativeTime(news.publishedAt);
+            
+            return `
+                <div class="news-card">
+                    <span class="news-api-badge">${news.apiSource}</span>
+                    <div class="news-image">
+                        <img src="${imageUrl}" alt="${news.title}" onerror="this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'">
+                    </div>
+                    <div class="news-content">
+                        <span class="news-category">${news.category}</span>
+                        <h3 class="news-title">${news.title}</h3>
+                        <p class="news-excerpt">${news.description || 'Sem descrição disponível.'}</p>
+                        <div class="news-meta">
+                            <div class="news-source">
+                                <i class="fas fa-newspaper"></i>
+                                <span>${sourceName}</span>
+                            </div>
+                            <span class="news-time">${relativeTime}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Função para mostrar mensagem
+        function showMessage(message, type = 'error') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'error' ? 'error-message' : 'success-message';
+            messageDiv.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
+            
+            const main = document.querySelector('main');
+            main.insertBefore(messageDiv, main.firstChild);
+            
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.parentNode.removeChild(messageDiv);
+                }
+            }, 5000);
+        }
+
+        // Função para exibir "sem notícias"
+        function showNoNewsMessage(container, message) {
+            container.innerHTML = `
+                <div class="no-news">
+                    <i class="fas fa-newspaper" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
+                    <h3>${message}</h3>
+                    <p>Tente atualizar as notícias ou verifique mais tarde.</p>
+                </div>
+            `;
+        }
+
+        // Função para carregar e exibir as notícias
+        async function loadNews() {
+            try {
+                const news = await fetchNewsFromAllAPIs();
+                updateAPIStatus();
+                
+                if (news.length === 0) {
+                    showMessage('Nenhuma notícia encontrada sobre Campina Grande.');
+                    return;
+                }
+                
+                const classifiedNews = classifyNewsByTime(news);
+                
+                // Atualizar a seção AGORA
+                const agoraContainer = document.getElementById('agoraNews');
+                if (classifiedNews.agora.length > 0) {
+                    agoraContainer.innerHTML = '';
+                    classifiedNews.agora.forEach(newsItem => {
+                        agoraContainer.innerHTML += createNewsCard(newsItem);
+                    });
+                } else {
+                    showNoNewsMessage(agoraContainer, 'Nenhuma notícia recente');
+                }
+                
+                // Atualizar a seção HOJE
+                const hojeContainer = document.getElementById('hojeNews');
+                if (classifiedNews.hoje.length > 0) {
+                    hojeContainer.innerHTML = '';
+                    classifiedNews.hoje.forEach(newsItem => {
+                        hojeContainer.innerHTML += createNewsCard(newsItem);
+                    });
+                } else {
+                    showNoNewsMessage(hojeContainer, 'Nenhuma notícia de hoje');
+                }
+                
+                // Atualizar a seção ESTA SEMANA
+                const semanaContainer = document.getElementById('semanaNews');
+                if (classifiedNews.semana.length > 0) {
+                    semanaContainer.innerHTML = '';
+                    classifiedNews.semana.forEach(newsItem => {
+                        semanaContainer.innerHTML += createNewsCard(newsItem);
+                    });
+                } else {
+                    showNoNewsMessage(semanaContainer, 'Nenhuma notícia desta semana');
+                }
+                
+            } catch (error) {
+                console.error('Erro ao processar notícias:', error);
+                showMessage('Erro ao carregar notícias. Tente novamente.');
+            }
+        }
+
+        // Função para atualizar notícias
+        async function updateNews() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const originalHTML = refreshBtn.innerHTML;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Atualizando...';
+            refreshBtn.disabled = true;
+
+            try {
+                await loadNews();
+                showMessage('Notícias atualizadas com sucesso!', 'success');
+            } finally {
+                refreshBtn.innerHTML = originalHTML;
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Inicializar o site
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNews();
+            
+            document.getElementById('refreshBtn').addEventListener('click', updateNews);
+            
+            // Atualizar automaticamente a cada 10 minutos
+            setInterval(updateNews, 10 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>
